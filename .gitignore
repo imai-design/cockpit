@@ -1,0 +1,36 @@
+# Scan cache (contains your personal task data — never commit)
+data/scan.json
+data/*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Env
+.env
+.env.local
+
+# Backup
+*.bak
+*.bak2
+
+# Logs
+*.log

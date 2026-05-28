@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🐙 殿のお台帳 — 家来総出仕</title>
+<meta name="description" content="殿が今までご下命された全ての御用を、家来総出で対応する司令塔。"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 950:'#06080C', 900:'#0F1115', 800:'#161922', 700:'#1F2330', 600:'#2A2F3F', 500:'#3A3F50' },
+          sumi: { 700:'#4C1D95', 600:'#5B21B6', 500:'#7C3AED', 400:'#A78BFA', 300:'#C4B5FD' },
+          cyan2: { 600:'#0891B2', 500:'#22D3EE', 400:'#67E8F9' },
+          amber2: { 500:'#F59E0B', 400:'#FBBF24' },
+        },
+        fontFamily: {
+          sans: ['Inter','ui-sans-serif','system-ui','sans-serif'],
+          mono: ['JetBrains Mono','ui-monospace','SFMono-Regular','monospace'],
+          serif: ['"Noto Serif JP"','serif'],
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="/static/cockpit.css">
+</head>
+<body class="min-h-screen bg-ink-900 text-white/90">
+
+<!-- ===================== HEADER ===================== -->
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-ink-900/85 border-b border-white/5">
+  <div class="max-w-[1600px] mx-auto px-6 py-3 flex items-center gap-5">
+    <div class="flex items-center gap-3 shrink-0">
+      <svg viewBox="0 0 48 48" class="w-11 h-11">
+        <defs>
+          <linearGradient id="tg" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stop-color="#A78BFA"/>
+            <stop offset="100%" stop-color="#22D3EE"/>
+          </linearGradient>
+          <radialGradient id="halo" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="24" cy="20" r="18" fill="url(#halo)"/>
+        <circle cx="24" cy="18" r="11" fill="url(#tg)"/>
+        <circle cx="19" cy="15" r="1.7" fill="#06080C"/>
+        <circle cx="29" cy="15" r="1.7" fill="#06080C"/>
+        <path d="M13 22 C 10 30, 9 40, 12 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M16 25 C 15 33, 14 41, 16 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M21 26 C 21 35, 20 41, 21 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M27 26 C 27 35, 28 41, 27 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M32 25 C 33 33, 34 41, 32 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <path d="M35 22 C 38 30, 39 40, 36 46" stroke="url(#tg)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="font-serif text-xl font-bold tracking-wide leading-none">殿のお台帳</div>
+        <div class="text-[10px] uppercase tracking-[0.22em] text-white/40 leading-tight mt-1">TAKO · Personal Cockpit</div>
+      </div>
+    </div>
+
+    <div class="flex-1 hidden md:flex items-center gap-2 ml-4">
+      <span class="text-xs text-white/40">家来一同</span>
+      <div class="text-[11px] text-white/60 italic font-serif">「殿、本日も家来一同、控えてござります」</div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button id="btnRescan" class="text-sm px-4 py-2.5 rounded-lg border border-white/15 hover:bg-white/10 hover:border-white/30 flex items-center gap-2 transition" title="一覧を再スキャン">
+        <svg class="w-5 h-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a5 5 0 0 1 9-3M13 8a5 5 0 0 1-9 3"/><path d="M12 2v4h-4M4 14v-4h4"/></svg>
+        <span class="font-medium">再スキャン</span>
+      </button>
+      <button id="btnLaunchAll" class="text-sm px-4 py-2.5 rounded-lg bg-gradient-to-r from-sumi-500 to-cyan2-500 text-ink-900 font-bold hover:opacity-95 hover:scale-[1.02] flex items-center gap-2 shadow-lg shadow-sumi-500/30 transition">
+        <span class="text-lg leading-none">🐙</span><span>家来総出仕</span>
+      </button>
+      <button id="btnClearLaunched" class="hidden text-sm px-4 py-2.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 flex items-center gap-2 transition" title="起動中マークを全件戻す">
+        <span class="text-lg leading-none">🧹</span><span class="font-medium">起動中</span><span id="launchedCountBadge" class="px-2 py-0.5 rounded bg-emerald-400/30 text-xs font-bold">0</span>
+      </button>
+      <div id="liveCounter" class="hidden" title="claude agents --json で検知中の実セッション数">
+        <span>LIVE</span><span id="liveCounterValue">0</span>
+      </div>
+      <div class="hidden lg:flex items-center gap-2 text-xs px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot text-emerald-400"></span>
+        <span class="text-white/70" id="generatedAt">起動中…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== KPI STRIP ===================== -->
+  <div class="max-w-[1600px] mx-auto px-6 pb-3">
+    <div class="grid grid-cols-2 md:grid-cols-7 gap-2 text-center">
+      <div class="kpi" data-filter-status="all"><div class="kpi-label">総依頼</div><div class="kpi-value" id="kpiTotal">0</div></div>
+      <div class="kpi border-amber2-500/40 hover:border-amber2-500/80" data-filter-status="pending"><div class="kpi-label">📋 未着手</div><div class="kpi-value text-amber2-400" id="kpiPending">0</div></div>
+      <div class="kpi border-cyan2-500/40 hover:border-cyan2-500/80" data-filter-status="in_progress"><div class="kpi-label">🚀 着手中</div><div class="kpi-value text-cyan2-400" id="kpiInProgress">0</div></div>
+      <div class="kpi border-emerald-500/40 hover:border-emerald-500/80" data-filter-status="completed"><div class="kpi-label">✅ 完了</div><div class="kpi-value text-emerald-400" id="kpiCompleted">0</div></div>
+      <div class="kpi border-white/15 hover:border-white/40" data-filter-status="stale"><div class="kpi-label">⏳ 古</div><div class="kpi-value text-white/60" id="kpiStale">0</div></div>
+      <div class="kpi"><div class="kpi-label">本日完了</div><div class="kpi-value text-emerald-300" id="kpiCompletedToday">0</div></div>
+      <div class="kpi"><div class="kpi-label">成果物</div><div class="kpi-value text-sumi-300" id="kpiArtifacts">0</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== FILTER BAR ===================== -->
+<section class="max-w-[1600px] mx-auto px-6 py-4 sticky top-[164px] z-30 bg-ink-900/95 backdrop-blur border-b border-white/5">
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="relative flex-1 min-w-[200px] max-w-md">
+      <input id="searchInput" placeholder="🔍 検索 (タイトル・概要・タグ・パス)" class="w-full bg-ink-800 border border-white/10 rounded-md px-3 py-1.5 text-sm outline-none focus:border-sumi-500"/>
+    </div>
+    <div class="flex items-center gap-1" id="kindFilters">
+      <button class="filter-btn filter-active" data-kind="all">すべて</button>
+      <button class="filter-btn" data-kind="project">🏯 Project</button>
+      <button class="filter-btn" data-kind="idea">💡 Idea</button>
+      <button class="filter-btn" data-kind="cowork">🏢 Cowork</button>
+      <button class="filter-btn" data-kind="inbox">📥 INBOX</button>
+      <button class="filter-btn" data-kind="task">📋 Task</button>
+      <button class="filter-btn" data-kind="daily">📅 Daily</button>
+      <button class="filter-btn" data-kind="session">💬 Session</button>
+    </div>
+    <div class="ml-auto flex items-center gap-1">
+      <span class="text-xs text-white/40">表示:</span>
+      <button class="view-btn view-active" data-view="kanban" title="カンバン">▦</button>
+      <button class="view-btn" data-view="list" title="リスト">≡</button>
+      <button class="view-btn" data-view="grid" title="グリッド">▤</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MAIN ===================== -->
+<main class="max-w-[1600px] mx-auto px-6 py-5">
+
+  <!-- ========== Kanban view ========== -->
+  <section id="kanbanView">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="lane">
+        <div class="lane-head"><span class="dot bg-amber2-500"></span><span>未着手</span><span class="lane-count" data-status="pending">0</span></div>
+        <div class="lane-body scrollbar" id="lanePending"></div>
+      </div>
+      <div class="lane">
+        <div class="lane-head"><span class="dot bg-cyan2-500"></span><span>着手中</span><span class="lane-count" data-status="in_progress">0</span></div>
+        <div class="lane-body scrollbar" id="laneInProgress"></div>
+      </div>
+      <div class="lane">
+        <div class="lane-head"><span class="dot bg-emerald-500"></span><span>完了</span><span class="lane-count" data-status="completed">0</span></div>
+        <div class="lane-body scrollbar" id="laneCompleted"></div>
+      </div>
+      <div class="lane">
+        <div class="lane-head"><span class="dot bg-white/30"></span><span>古ねた</span><span class="lane-count" data-status="stale">0</span></div>
+        <div class="lane-body scrollbar" id="laneStale"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== List view ========== -->
+  <section id="listView" class="hidden">
+    <div class="glass rounded-xl overflow-hidden">
+      <table class="w-full text-sm" id="listTable">
+        <thead class="bg-white/3 text-[11px] uppercase tracking-wider text-white/40 border-b border-white/10">
+          <tr>
+            <th class="text-left px-3 py-2">種別</th>
+            <th class="text-left px-3 py-2 w-1/3">タイトル</th>
+            <th class="text-left px-3 py-2">状態</th>
+            <th class="text-left px-3 py-2">最終更新</th>
+            <th class="text-left px-3 py-2 text-right">成果物</th>
+            <th class="text-right px-3 py-2">アクション</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== Grid view ========== -->
+  <section id="gridView" class="hidden">
+    <div id="gridBody" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"></div>
+  </section>
+
+  <div id="emptyState" class="hidden text-center py-16 text-white/40">
+    <div class="text-5xl mb-3">🐙</div>
+    <div class="font-serif">該当する御用、見当たりませぬ。</div>
+  </div>
+</main>
+
+<!-- ===================== DETAIL DRAWER ===================== -->
+<aside id="drawer" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-ink-900 border-l border-white/10 translate-x-full transition-transform z-50 shadow-2xl">
+  <div class="flex items-center justify-between px-5 py-3 border-b border-white/10">
+    <h3 id="drawerTitle" class="font-semibold text-base truncate"></h3>
+    <button id="drawerClose" class="text-white/40 hover:text-white px-2">✕</button>
+  </div>
+  <div class="p-5 overflow-y-auto scrollbar" style="height: calc(100% - 56px);" id="drawerBody"></div>
+</aside>
+<div id="drawerBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+
+<!-- ===================== LAUNCH ALL DIALOG ===================== -->
+<div id="launchDialog" class="fixed inset-0 z-60 hidden">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-ink-800 border border-white/10 rounded-xl shadow-2xl w-[min(680px,94vw)] max-h-[88vh] overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-white/10">
+      <div>
+        <div class="font-serif text-lg">家来総出仕</div>
+        <div class="text-xs text-white/50">選んだ御用を家来一同に分担し、それぞれ別ターミナルで Claude Code を立ち上げまする。</div>
+      </div>
+      <button id="launchDialogClose" class="text-white/40 hover:text-white px-2">✕</button>
+    </div>
+    <div class="p-4 overflow-y-auto scrollbar flex-1" id="launchDialogList"></div>
+    <div class="p-3 border-t border-white/10 flex items-center gap-2">
+      <label class="text-xs text-white/60 flex items-center gap-1.5"><input type="checkbox" id="launchSelectAll" class="accent-sumi-500"> 全て選択</label>
+      <span class="text-xs text-white/40" id="launchSelectedCount">0 件選択</span>
+      <span class="ml-auto"></span>
+      <button id="launchCancel" class="text-xs px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/5">取消</button>
+      <button id="launchGo" class="text-xs px-4 py-1.5 rounded-md bg-gradient-to-r from-sumi-500 to-cyan2-500 text-ink-900 font-semibold disabled:opacity-40" disabled>選定の御用を起こす</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ARTIFACT PREVIEW ===================== -->
+<div id="previewModal" class="fixed inset-0 z-70 hidden">
+  <div class="absolute inset-0 bg-black/80"></div>
+  <div class="absolute top-6 left-6 right-6 bottom-6 bg-ink-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-4 py-2 border-b border-white/10">
+      <div class="text-sm font-mono text-white/70 truncate" id="previewTitle"></div>
+      <div class="flex items-center gap-2">
+        <button id="previewOpen" class="text-xs px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/5">外部で開く</button>
+        <button id="previewClose" class="text-white/40 hover:text-white px-2">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto" id="previewBody"></div>
+  </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div id="toasts" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm"></div>
+
+<footer class="border-t border-white/5 mt-12">
+  <div class="max-w-[1600px] mx-auto px-6 py-5 text-xs text-white/40 flex items-center justify-between">
+    <div>🐙 殿のお台帳 — Personal Cockpit · Obsidian × Claude Code</div>
+    <div class="font-mono" id="footerNote">scan: pending…</div>
+  </div>
+</footer>
+
+<script src="/static/cockpit.js"></script>
+</body>
+</html>
